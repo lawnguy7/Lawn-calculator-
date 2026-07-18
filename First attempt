@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NY Lawn Pricing Calculator</title>
+
+<style>
+body{
+    font-family:Arial,sans-serif;
+    background:#eef7ee;
+    margin:0;
+}
+
+header{
+    background:#1b5e20;
+    color:white;
+    padding:20px;
+    text-align:center;
+}
+
+.container{
+    max-width:700px;
+    margin:30px auto;
+    background:white;
+    padding:25px;
+    border-radius:12px;
+    box-shadow:0 0 15px rgba(0,0,0,.15);
+}
+
+label{
+    font-weight:bold;
+    display:block;
+    margin-top:15px;
+}
+
+input[type=number]{
+    width:100%;
+    padding:12px;
+    font-size:18px;
+    border-radius:8px;
+    border:1px solid #ccc;
+}
+
+.option{
+    margin-top:12px;
+}
+
+.total{
+    margin-top:25px;
+    padding:20px;
+    background:#1b5e20;
+    color:white;
+    border-radius:10px;
+    text-align:center;
+}
+
+button{
+    margin-top:20px;
+    width:100%;
+    padding:14px;
+    font-size:18px;
+    background:#2e7d32;
+    color:white;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#1b5e20;
+}
+
+.footer{
+    text-align:center;
+    margin-top:15px;
+    color:#666;
+}
+</style>
+
+</head>
+<body>
+
+<header>
+<h1>🌿 NY Lawn Pricing Calculator</h1>
+<p>Fast & Professional Estimates</p>
+</header>
+
+<div class="container">
+
+<label>Square Feet</label>
+<input type="number" id="sqft" placeholder="Example: 5000">
+
+<div class="option">
+<input type="checkbox" id="edge">
+<label for="edge">Edging (+$15)</label>
+</div>
+
+<div class="option">
+<input type="checkbox" id="trim">
+<label for="trim">Weed Trimming (+$10)</label>
+</div>
+
+<div class="option">
+<input type="checkbox" id="bag">
+<label for="bag">Bag Clippings (+$10)</label>
+</div>
+
+<div class="option">
+<input type="checkbox" id="overgrown">
+<label for="overgrown">Overgrown Lawn (+50%)</label>
+</div>
+
+<button onclick="calculate()">Calculate Price</button>
+
+<div class="total">
+<h2 id="price">$0.00</h2>
+<p id="time">Estimated Time: --</p>
+</div>
+
+</div>
+
+<div class="footer">
+Designed for New York Lawn Care
+</div>
+
+<script>
+
+function calculate(){
+
+let sqft=Number(document.getElementById("sqft").value);
+
+if(sqft<=0){
+alert("Enter lawn size.");
+return;
+}
+
+let price=35+(sqft*0.008);
+
+if(document.getElementById("edge").checked)
+price+=15;
+
+if(document.getElementById("trim").checked)
+price+=10;
+
+if(document.getElementById("bag").checked)
+price+=10;
+
+if(document.getElementById("overgrown").checked)
+price*=1.5;
+
+let hours=Math.max(0.5,sqft/4500);
+
+document.getElementById("price").innerHTML="$"+price.toFixed(2);
+
+document.getElementById("time").innerHTML=
+"Estimated Time: "+hours.toFixed(1)+" hour(s)";
+
+}
+
+</script>
+
+</body>
+</html>
