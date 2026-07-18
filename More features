@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Lawn Quote Pro</title>
+
+<style>
+
+body{
+font-family:Arial,sans-serif;
+background:#eef7ee;
+margin:0;
+}
+
+header{
+background:#1b5e20;
+color:white;
+padding:20px;
+text-align:center;
+}
+
+nav{
+display:flex;
+gap:10px;
+justify-content:center;
+padding:15px;
+}
+
+nav button{
+width:auto;
+padding:10px 20px;
+}
+
+.container{
+max-width:800px;
+margin:auto;
+background:white;
+padding:25px;
+border-radius:15px;
+box-shadow:0 0 15px #bbb;
+}
+
+input,select{
+width:100%;
+padding:12px;
+margin-top:5px;
+border-radius:8px;
+border:1px solid #ccc;
+font-size:16px;
+}
+
+label{
+font-weight:bold;
+display:block;
+margin-top:15px;
+}
+
+.services{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:10px;
+}
+
+.card{
+background:#f5fff5;
+padding:15px;
+border-radius:10px;
+margin-top:15px;
+}
+
+button{
+background:#2e7d32;
+color:white;
+border:none;
+padding:14px;
+border-radius:8px;
+cursor:pointer;
+font-size:16px;
+width:100%;
+margin-top:20px;
+}
+
+button:hover{
+background:#1b5e20;
+}
+
+.total{
+background:#1b5e20;
+color:white;
+padding:20px;
+margin-top:20px;
+border-radius:10px;
+text-align:center;
+}
+
+.hidden{
+display:none;
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+<header>
+
+<h1>🌿 Lawn Quote Pro</h1>
+<p>Professional Lawn Pricing System</p>
+
+</header>
+
+
+<nav>
+
+<button onclick="show('quote')">New Quote</button>
+
+<button onclick="show('saved')">Saved Quotes</button>
+
+<button onclick="show('dashboard')">Dashboard</button>
+
+</nav>
+
+
+
+<div class="container">
+
+
+<div id="quote">
+
+
+<h2>Customer Information</h2>
+
+
+<label>Name</label>
+<input id="name">
+
+
+<label>Address</label>
+<input id="address">
+
+
+<label>Phone</label>
+<input id="phone">
+
+
+<label>Email</label>
+<input id="email">
+
+
+
+<h2>Property Information</h2>
+
+
+<label>Square Feet</label>
+<input type="number" id="sqft" placeholder="Example 5000">
+
+
+<label>Difficulty</label>
+
+<select id="difficulty">
+
+<option value="1">Easy</option>
+<option value="1.15">Medium</option>
+<option value="1.3">Hard</option>
+
+</select>
+
+
+<label>Extra Property Issues</label>
+
+
+<input type="checkbox" id="gate">
+Gate Access (+$10)
+
+<br>
+
+<input type="checkbox" id="hill">
+Hills (+15%)
+
+<br>
+
+<input type="checkbox" id="obstacle">
+Obstacles (+$15)
+
+<br>
+
+<input type="checkbox" id="overgrown">
+Overgrown Grass (+50%)
+
+
+
+<h2>Services</h2>
+
+
+<div class="services">
+
+
+<label><input type="checkbox" class="service" value="15">
+Edging +$15</label>
+
+
+<label><input type="checkbox" class="service" value="10">
+Weed Eating +$10</label>
+
+
+<label><input type="checkbox" class="service" value="10">
+Blowing +$10</label>
+
+
+<label><input type="checkbox" class="service" value="10">
+Bag Clippings +$10</label>
+
+
+<label><input type="checkbox" class="service" value="40">
+Hedge Trimming +$40</label>
+
+
+<label><input type="checkbox" class="service" value="50">
+Bush Trimming +$50</label>
+
+
+<label><input type="checkbox" class="service" value="75">
+Mulch Installation +$75</label>
+
+
+<label><input type="checkbox" class="service" value="100">
+Cleanup +$100</label>
+
+
+</div>
+
+
+<button onclick="calculate()">Create Quote</button>
+
+
+<div class="total">
+
+<h2 id="price">$0</h2>
+
+<p id="time">Estimated Time: --</p>
+
+</div>
+
+
+</div>
+
+
+
+
+
+<div id="saved" class="hidden">
+
+<h2>Saved Quotes</h2>
+
+<div id="quoteList"></div>
+
+</div>
+
+
+
+
+
+<div id="dashboard" class="hidden">
+
+<h2>Business Dashboard</h2>
+
+<div class="card">
+
+<h3>Total Revenue</h3>
+
+<p id="revenue">$0</p>
+
+</div>
+
+
+<div class="card">
+
+<h3>Jobs Completed</h3>
+
+<p id="jobs">0</p>
+
+</div>
+
+
+</div>
+
+
+
+</div>
+
+
+
+
+<script>
+
+
+let settings={
+
+base:35,
+
+perSqft:.008
+
+};
+
+
+
+function show(page){
+
+document.getElementById("quote").classList.add("hidden");
+
+document.getElementById("saved").classList.add("hidden");
+
+document.getElementById("dashboard").classList.add("hidden");
+
+
+document.getElementById(page).classList.remove("hidden");
+
+
+if(page==="saved") loadQuotes();
+
+if(page==="dashboard") loadDashboard();
+
+}
+
+
+
+function calculate(){
+
+
+let sqft=Number(document.getElementById("sqft").value);
+
+
+if(!sqft){
+
+alert("Enter lawn size");
+
+return;
+
+}
+
+
+
+let price=settings.base+(sqft*settings.perSqft);
+
+
+
+document.querySelectorAll(".service:checked")
+.forEach(x=>{
+
+price+=Number(x.value);
+
+});
+
+
+
+price*=Number(document.getElementById("difficulty").value);
+
+
+
+if(document.getElementById("gate").checked)
+price+=10;
+
+
+if(document.getElementById("hill").checked)
+price*=1.15;
+
+
+if(document.getElementById("obstacle").checked)
+price+=15;
+
+
+if(document.getElementById("overgrown").checked)
+price*=1.5;
+
+
+
+
+let hours=Math.max(.5,sqft/4500);
+
+
+
+document.getElementById("price").innerHTML=
+"$"+price.toFixed(2);
+
+
+
+document.getElementById("time").innerHTML=
+"Estimated Time: "+hours.toFixed(1)+" hours";
+
+
+
+saveQuote(price);
+
+
+}
+
+
+
+function saveQuote(price){
+
+
+let quotes=
+JSON.parse(localStorage.getItem("quotes")||"[]");
+
+
+quotes.push({
+
+customer:document.getElementById("name").value,
+
+address:document.getElementById("address").value,
+
+price:price,
+
+date:new Date().toLocaleDateString()
+
+});
+
+
+localStorage.setItem("quotes",JSON.stringify(quotes));
+
+
+}
+
+
+
+
+function loadQuotes(){
+
+
+let quotes=
+JSON.parse(localStorage.getItem("quotes")||"[]");
+
+
+let box=document.getElementById("quoteList");
+
+
+box.innerHTML="";
+
+
+quotes.forEach(q=>{
+
+
+box.innerHTML+=`
+
+<div class="card">
+
+<b>${q.customer}</b><br>
+
+${q.address}<br>
+
+$${q.price.toFixed(2)}<br>
+
+${q.date}
+
+</div>
+
+`;
+
+
+});
+
+
+}
+
+
+
+function loadDashboard(){
+
+
+let quotes=
+JSON.parse(localStorage.getItem("quotes")||"[]");
+
+
+let total=0;
+
+
+quotes.forEach(q=>{
+
+total+=q.price;
+
+});
+
+
+document.getElementById("revenue").innerHTML=
+"$"+total.toFixed(2);
+
+
+document.getElementById("jobs").innerHTML=
+quotes.length;
+
+
+}
+
+
+</script>
+
+
+</body>
+</html>
